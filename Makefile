@@ -82,18 +82,18 @@ screenshots: build stop
 .PHONY: listing-check
 ## [Build] Validate listing/ (metadata.json, app.json, screenshots) against Apple's limits (offline)
 listing-check:
-	@command -v deno >/dev/null 2>&1 || { echo "deno not installed — run: brew install deno"; exit 1; }
-	@deno run --allow-read --allow-env scripts/listing_metadata.ts check
-	@deno run --allow-read scripts/listing_screenshots.ts check
-	@deno run --allow-read scripts/store_setup.ts check
+	@command -v deno >/dev/null 2>&1 || { echo "FAIL: deno not installed — run: brew install deno"; exit 1; }
+	@deno run --allow-read --allow-env scripts/listing_metadata.ts check || { echo "FAIL: listing_metadata check failed"; exit 1; }
+	@deno run --allow-read scripts/listing_screenshots.ts check || { echo "FAIL: listing_screenshots check failed"; exit 1; }
+	@deno run --allow-read scripts/store_setup.ts check || { echo "FAIL: store_setup check failed"; exit 1; }
 
 # The Xcode project is generated from project.yml and gitignored. build/test depend on this
 # (it's fast) so newly added source files are always picked up.
 .PHONY: generate
 ## [Build] Regenerate Muninn.xcodeproj from project.yml
 generate:
-	@command -v xcodegen >/dev/null 2>&1 || { echo "xcodegen not installed — run: brew install xcodegen"; exit 1; }
-	@xcodegen generate --quiet
+	@command -v xcodegen >/dev/null 2>&1 || { echo "FAIL: xcodegen not installed — run: brew install xcodegen"; exit 1; }
+	@xcodegen generate --quiet || { echo "FAIL: xcodegen generate failed"; exit 1; }
 
 .PHONY: xcode
 ## [Build] Open the project in Xcode
@@ -119,20 +119,28 @@ clean: stop
 # ---------------------------------------------------------------------------
 
 .PHONY: test
-## [Tests] Run the unit tests in a separate "Muninn Dev" app (never touches your running Muninn)
-test: generate stop-dev
+## [Tests] Run headless store-listing and script tests (Picard host lane)
+test: test-listing
+
+.PHONY: test-apple
+## [Tests] Compile and verify Apple targets headless (no desktop session required)
+test-apple: build-for-testing
+
+.PHONY: test-app-gui
+## [Tests] Run the unit tests in a separate "Muninn Dev" app (requires a desktop session)
+test-app-gui: generate stop-dev
 	$(TEST_XCODEBUILD) -quiet test -destination 'platform=macOS'
 
 .PHONY: test-listing
 ## [Tests] Store-listing tools (Deno): diff/plan logic, Apple's limits, and a check of listing/ (offline, no credentials)
 test-listing: listing-check
-	@command -v deno >/dev/null 2>&1 || { echo "deno not installed — run: brew install deno"; exit 1; }
-	deno test --allow-read --allow-run=make scripts/
+	@command -v deno >/dev/null 2>&1 || { echo "FAIL: deno not installed — run: brew install deno"; exit 1; }
+	@deno test --allow-read --allow-run=make scripts/ || { echo "FAIL: muninn deno tests failed"; exit 1; }
 
 .PHONY: build-for-testing
 ## [Tests] Compile the app and its unit-test target without running anything (unsigned, no launch, no simulator)
 build-for-testing: generate
-	$(TEST_XCODEBUILD) CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=- -destination 'platform=macOS' build-for-testing
+	@$(TEST_XCODEBUILD) CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=- -destination 'platform=macOS' build-for-testing || { echo "FAIL: muninn build-for-testing failed"; exit 1; }
 
 # ---------------------------------------------------------------------------
 # Release
