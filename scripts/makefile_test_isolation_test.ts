@@ -12,21 +12,28 @@ async function dryRun(...args: string[]): Promise<string> {
   return new TextDecoder().decode(out.stdout);
 }
 
-Deno.test("make test does not quit or reset the real Muninn", async () => {
-  const lines = (await dryRun("test")).split("\n");
+for (const target of ["test", "test-apple", "test-app-gui"]) {
+Deno.test(`make ${target} does not quit or reset the real Muninn`, async () => {
+  const lines = (await dryRun(target)).split("\n");
   const destructive = lines.filter((l) => /\b(pkill|killall|tccutil|rm)\b/.test(l));
   for (const l of destructive) {
     const rest = l.replace(/blue\.luci\.Muninn\.dev(\.tests)?/g, "").replace(/Muninn Dev/g, "");
     assert(!/Muninn/.test(rest), `touches the real app: ${l}`);
   }
-  assert(lines.some((l) => /pkill/.test(l)), "expected test to stop the dev app");
+});
+}
+
+Deno.test("make test-app-gui stops the dev app before testing", async () => {
+  assert((await dryRun("test-app-gui")).split("\n").some((l) => /pkill/.test(l)), "expected test-app-gui to stop the dev app");
 });
 
-Deno.test("make test builds the dev app", async () => {
-  const out = await dryRun("test");
-  assertStringIncludes(out, "MUNINN_BUNDLE_ID=blue.luci.Muninn.dev");
-  assertStringIncludes(out, 'MUNINN_PRODUCT_NAME="Muninn Dev"');
-});
+for (const target of ["test-apple", "test-app-gui"]) {
+  Deno.test(`make ${target} builds the dev app`, async () => {
+    const out = await dryRun(target);
+    assertStringIncludes(out, "MUNINN_BUNDLE_ID=blue.luci.Muninn.dev");
+    assertStringIncludes(out, 'MUNINN_PRODUCT_NAME="Muninn Dev"');
+  });
+}
 
 Deno.test("release targets keep the real bundle id", async () => {
   assertStringIncludes(await dryRun("build"), "MUNINN_BUNDLE_ID=blue.luci.Muninn ");
