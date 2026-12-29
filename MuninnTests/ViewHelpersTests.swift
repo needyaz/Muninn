@@ -1,5 +1,4 @@
 import Testing
-@testable import Muninn
 
 @Suite("filterClips")
 struct FilterClipsTests {

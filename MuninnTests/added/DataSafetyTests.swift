@@ -1,7 +1,6 @@
 import Testing
 import Foundation
 import AppKit
-@testable import Muninn
 
 // MARK: - Fake pasteboard
 

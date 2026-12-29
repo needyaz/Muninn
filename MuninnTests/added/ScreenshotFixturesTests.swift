@@ -1,6 +1,5 @@
 import Testing
 import Foundation
-@testable import Muninn
 
 /// Every piece of fixture text a screenshot can show: item values, OCR text, clip names and clip values.
 private func fixtureTexts() -> [String] {

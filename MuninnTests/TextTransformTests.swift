@@ -1,5 +1,4 @@
 import Testing
-@testable import Muninn
 
 @Suite("TextTransform")
 struct TextTransformTests {

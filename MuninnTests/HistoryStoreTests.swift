@@ -1,6 +1,5 @@
 import Testing
 import Foundation
-@testable import Muninn
 
 @Suite("HistoryStore", .serialized)
 struct HistoryStoreTests {

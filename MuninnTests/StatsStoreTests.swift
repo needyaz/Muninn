@@ -1,6 +1,5 @@
 import Testing
 import Foundation
-@testable import Muninn
 
 @Suite("StatsStore")
 struct StatsStoreTests {

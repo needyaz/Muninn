@@ -2,7 +2,6 @@ import Testing
 import Foundation
 import AppKit
 import SwiftUI
-@testable import Muninn
 
 @Suite("Onboarding window close path, repeated", .serialized)
 @MainActor

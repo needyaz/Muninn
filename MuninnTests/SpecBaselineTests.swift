@@ -1,6 +1,5 @@
 import Testing
 import Foundation
-@testable import Muninn
 
 @Suite("Spec baseline: core behaviours", .serialized)
 struct SpecBaselineTests {

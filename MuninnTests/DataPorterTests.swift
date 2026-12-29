@@ -1,6 +1,5 @@
 import Testing
 import Foundation
-@testable import Muninn
 
 @Suite("DataPorter", .serialized)
 struct DataPorterTests {

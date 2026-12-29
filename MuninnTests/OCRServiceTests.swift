@@ -2,7 +2,6 @@ import Testing
 import Foundation
 import AppKit
 import CoreText
-@testable import Muninn
 
 @Suite("OCRService")
 struct OCRServiceTests {

@@ -1,11 +1,6 @@
 import SwiftUI
 import KeyboardShortcuts
 
-extension KeyboardShortcuts.Name {
-    static let togglePopover = Self("togglePopover")
-    static let snippetPicker = Self("snippetPicker")
-}
-
 @main
 struct MuninnApp: App {
     @State private var settingsStore: SettingsStore

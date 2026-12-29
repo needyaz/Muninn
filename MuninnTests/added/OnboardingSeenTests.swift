@@ -1,6 +1,5 @@
 import Testing
 import Foundation
-@testable import Muninn
 
 @Suite("Onboarding close marks seen", .serialized)
 struct OnboardingSeenTests {

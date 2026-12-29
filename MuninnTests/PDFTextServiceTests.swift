@@ -1,7 +1,6 @@
 import Testing
 import Foundation
 import PDFKit
-@testable import Muninn
 
 @Suite("PDFTextService")
 struct PDFTextServiceTests {

@@ -12,6 +12,7 @@ TEST_APP_NAME  := Muninn Dev
 TEST_BUNDLE_ID := blue.luci.Muninn.dev
 PROJECT   := $(APP_NAME).xcodeproj
 BUILD_DIR := build
+XCTEST_BUNDLE := $(BUILD_DIR)/Build/Products/Debug/$(APP_NAME)Tests.xctest
 APP_PATH  := $(BUILD_DIR)/Build/Products/Debug/$(APP_NAME).app
 
 # Per-machine settings (TEAM, BUNDLE_ID), gitignored: see make/local.mk.example.
@@ -125,6 +126,8 @@ test: test-listing
 .PHONY: test-apple
 ## [Tests] Compile and verify Apple targets headless (no desktop session required)
 test-apple: build-for-testing
+	@# Not app-hosted: xctest loads the bundle directly, so no desktop session or testmanagerd is needed.
+	@xcrun xctest "$(XCTEST_BUNDLE)" || { echo "FAIL: muninn unit tests failed"; exit 1; }
 
 .PHONY: test-app-gui
 ## [Tests] Run the unit tests in a separate "Muninn Dev" app (requires a desktop session)
@@ -145,6 +148,19 @@ build-for-testing: generate
 # ---------------------------------------------------------------------------
 # Release
 # ---------------------------------------------------------------------------
+
+OUT ?= out
+BUILD_NUMBER ?= $(shell git rev-list --count HEAD)
+
+.PHONY: deliver-macos
+## [Release] Archive an unsigned Mac App Store build into $(OUT)/app.xcarchive (signed later; no team ID here)
+deliver-macos:
+	@$(MAKE) --no-print-directory generate
+	@mkdir -p "$(OUT)"
+	@xcodebuild -project $(PROJECT) -scheme $(APP_NAME) -configuration Release -derivedDataPath $(BUILD_DIR) \
+	  -destination 'generic/platform=macOS' -archivePath "$(OUT)/app.xcarchive" \
+	  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM= \
+	  CURRENT_PROJECT_VERSION=$(BUILD_NUMBER) MUNINN_BUNDLE_ID=blue.luci.Muninn -quiet archive || { echo "FAIL: muninn deliver-macos archive failed"; exit 1; }
 
 # The App Store targets touch the live App Store Connect API key, so they only exist as make rules on the box that
 # declares BOX_NAME := prod-build in make/local.mk. Elsewhere `make testflight` fails with "No rule to make target".

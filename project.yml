@@ -72,16 +72,23 @@ targets:
   MuninnTests:
     type: bundle.unit-test
     platform: macOS
+    # Not app-hosted (no host app, no bundle loader): the app sources compile straight into the bundle, so
+    # `xcrun xctest` runs it headless, with no desktop session or testmanagerd. Only the @main entry point
+    # (MuninnApp.swift), Info.plist and the entitlements stay out.
     sources:
       - MuninnTests
+      - path: Muninn
+        excludes:
+          - MuninnApp.swift
+          - Info.plist
+          - "*.entitlements"
     dependencies:
-      - target: Muninn
+      - package: KeyboardShortcuts
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(MUNINN_BUNDLE_ID).tests
         GENERATE_INFOPLIST_FILE: YES
-        BUNDLE_LOADER: $(TEST_HOST)
-        TEST_HOST: $(BUILT_PRODUCTS_DIR)/$(MUNINN_PRODUCT_NAME).app/Contents/MacOS/$(MUNINN_PRODUCT_NAME)
+        PRODUCT_MODULE_NAME: MuninnTests
 schemes:
   Muninn:
     build:

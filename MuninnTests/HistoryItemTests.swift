@@ -1,6 +1,5 @@
 import Testing
 import Foundation
-@testable import Muninn
 
 @Suite("HistoryItem")
 struct HistoryItemTests {

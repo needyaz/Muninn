@@ -2,7 +2,6 @@ import Testing
 import Foundation
 import AppKit
 import CoreImage
-@testable import Muninn
 
 @Suite("QRService")
 struct QRServiceTests {
