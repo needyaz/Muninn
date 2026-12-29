@@ -160,7 +160,21 @@ deliver-macos:
 	@xcodebuild -project $(PROJECT) -scheme $(APP_NAME) -configuration Release -derivedDataPath $(BUILD_DIR) \
 	  -destination 'generic/platform=macOS' -archivePath "$(OUT)/app.xcarchive" \
 	  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM= \
-	  CURRENT_PROJECT_VERSION=$(BUILD_NUMBER) MUNINN_BUNDLE_ID=blue.luci.Muninn -quiet archive || { echo "FAIL: muninn deliver-macos archive failed"; exit 1; }
+	  CURRENT_PROJECT_VERSION=$(BUILD_NUMBER) MARKETING_VERSION=1.0.$(BUILD_NUMBER) MUNINN_BUNDLE_ID=blue.luci.Muninn -quiet archive || { echo "FAIL: muninn deliver-macos archive failed"; exit 1; }
+
+.PHONY: unsigned-macos
+## [Release] Archive an unsigned macOS build into $(PICARD_OUT_DIR)/app.xcarchive for Picard delivery
+unsigned-macos:
+	@test -n "$(PICARD_OUT_DIR)" || { echo "FAIL: PICARD_OUT_DIR is empty: nothing was built"; exit 1; }
+	@test -n "$(PICARD_BUILD_NUMBER)" || { echo "FAIL: PICARD_BUILD_NUMBER is empty: nothing was built"; exit 1; }
+	@$(MAKE) --no-print-directory generate
+	@mkdir -p "$(PICARD_OUT_DIR)"
+	@rm -rf "$(PICARD_OUT_DIR)/app.xcarchive"
+	@xcodebuild -project $(PROJECT) -scheme $(APP_NAME) -configuration Release -derivedDataPath $(BUILD_DIR)/unsigned \
+	  -destination 'generic/platform=macOS' -archivePath "$(PICARD_OUT_DIR)/app.xcarchive" \
+	  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM= \
+	  CURRENT_PROJECT_VERSION=$(PICARD_BUILD_NUMBER) MARKETING_VERSION=1.0.$(PICARD_BUILD_NUMBER) MUNINN_BUNDLE_ID=blue.luci.Muninn -quiet archive || { echo "FAIL: muninn unsigned-macos archive failed"; exit 1; }
+	@test -d "$(PICARD_OUT_DIR)/app.xcarchive" || { echo "FAIL: xcodebuild left no archive"; exit 1; }
 
 # The App Store targets touch the live App Store Connect API key, so they only exist as make rules on the box that
 # declares BOX_NAME := prod-build in make/local.mk. Elsewhere `make testflight` fails with "No rule to make target".
