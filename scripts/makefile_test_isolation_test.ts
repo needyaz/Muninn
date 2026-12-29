@@ -13,14 +13,14 @@ async function dryRun(...args: string[]): Promise<string> {
 }
 
 for (const target of ["test", "test-apple", "test-app-gui"]) {
-Deno.test(`make ${target} does not quit or reset the real Muninn`, async () => {
-  const lines = (await dryRun(target)).split("\n");
-  const destructive = lines.filter((l) => /\b(pkill|killall|tccutil|rm)\b/.test(l));
-  for (const l of destructive) {
-    const rest = l.replace(/blue\.luci\.Muninn\.dev(\.tests)?/g, "").replace(/Muninn Dev/g, "");
-    assert(!/Muninn/.test(rest), `touches the real app: ${l}`);
-  }
-});
+  Deno.test(`make ${target} does not quit or reset the real Muninn`, async () => {
+    const lines = (await dryRun(target)).split("\n");
+    const destructive = lines.filter((l) => /\b(pkill|killall|tccutil|rm)\b/.test(l));
+    for (const l of destructive) {
+      const rest = l.replace(/blue\.luci\.Muninn\.dev(\.tests)?/g, "").replace(/Muninn Dev/g, "");
+      assert(!/Muninn/.test(rest), `touches the real app: ${l}`);
+    }
+  });
 }
 
 Deno.test("make test-app-gui stops the dev app before testing", async () => {
