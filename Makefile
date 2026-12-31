@@ -209,3 +209,8 @@ help:
 menu:
 	@command -v fzf >/dev/null 2>&1 || { echo "fzf not installed — run: brew install fzf"; exit 1; }
 	@bash scripts/menu.sh
+
+.PHONY: site-shots
+## [Build] Make the website's 1280px-wide WebP copies of the committed screenshots into build/site/shots
+site-shots:
+	@sh scripts/site_shots.sh listing/screenshots/ms build/site/shots
